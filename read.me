@@ -1,0 +1,282 @@
+# Kubernetes ConfigMap and Secret Example
+
+## Project Structure
+
+```text
+kube-configmap/
+│
+├── backend/
+│   ├── Dockerfile
+│   ├── package.json
+│   └── server.js
+│
+├── configsecret/
+│   ├── config.yml
+│   ├── secret.yml
+│   ├── deployment.yml
+│   └── service.yml
+```
+
+---
+
+# Step 1: Start Minikube
+
+```bash
+minikube start
+```
+
+Verify cluster:
+
+```bash
+kubectl get nodes
+```
+
+---
+
+# Step 2: Move to YAML Files Directory
+
+```bash
+cd configsecret
+```
+
+Check files:
+
+```bash
+ls
+```
+
+Expected:
+
+```text
+config.yml
+secret.yml
+deployment.yml
+service.yml
+```
+
+---
+
+# Step 3: Create ConfigMap
+
+```bash
+kubectl apply -f config.yml
+```
+
+Verify:
+
+```bash
+kubectl get configmap
+```
+
+---
+
+# Step 4: Create Secret
+
+```bash
+kubectl apply -f secret.yml
+```
+
+Verify:
+
+```bash
+kubectl get secrets
+```
+
+View Secret details:
+
+```bash
+kubectl describe secret app-secret
+```
+
+---
+
+# Step 5: Create Deployment
+
+```bash
+kubectl apply -f deployment.yml
+```
+
+Verify:
+
+```bash
+kubectl get deployments
+kubectl get pods
+```
+
+Detailed pod information:
+
+```bash
+kubectl describe pod <pod-name>
+```
+
+Example:
+
+```bash
+kubectl describe pod backend-xxxxx
+```
+
+---
+
+# Step 6: Create Service
+
+```bash
+kubectl apply -f service.yml
+```
+
+Verify:
+
+```bash
+kubectl get svc
+```
+
+Expected:
+
+```text
+NAME               TYPE       PORT(S)
+backend-service    NodePort   80:30008/TCP
+```
+
+---
+
+# Step 7: View All Resources
+
+```bash
+kubectl get all
+```
+
+---
+
+# Step 8: Check Environment Variables Inside Pod
+
+Find pod:
+
+```bash
+kubectl get pods
+```
+
+Open shell:
+
+```bash
+kubectl exec -it <pod-name> -- sh
+```
+
+Example:
+
+```bash
+kubectl exec -it backend-xxxxx -- sh
+```
+
+Check ConfigMap value:
+
+```sh
+echo $APP_MESSAGE
+```
+
+Output:
+
+```text
+Hello 🚀
+```
+
+Check Secret value:
+
+```sh
+echo $DB_PASSWORD
+```
+
+Output:
+
+```text
+password
+```
+
+Exit shell:
+
+```sh
+exit
+```
+
+---
+
+# Step 9: Access Application
+
+Open service:
+
+```bash
+minikube service backend-service
+```
+
+Get URL:
+
+```bash
+minikube service backend-service --url
+```
+
+Example:
+
+```text
+http://192.168.49.2:30008
+```
+
+Open the URL in your browser.
+
+---
+
+# Apply All YAML Files Together
+
+```bash
+kubectl apply -f .
+```
+
+or
+
+```bash
+kubectl apply -f configsecret/
+```
+
+---
+
+# Delete All Resources
+
+```bash
+kubectl delete -f configsecret/
+```
+
+Or individually:
+
+```bash
+kubectl delete -f service.yml
+kubectl delete -f deployment.yml
+kubectl delete -f secret.yml
+kubectl delete -f config.yml
+```
+
+---
+
+# Complete Flow
+
+```bash
+minikube start
+
+cd configsecret
+
+kubectl apply -f config.yml
+kubectl apply -f secret.yml
+kubectl apply -f deployment.yml
+kubectl apply -f service.yml
+
+kubectl get all
+kubectl get configmap
+kubectl get secrets
+
+minikube service backend-service
+```
+
+## Recommended Order
+
+1. ConfigMap
+2. Secret
+3. Deployment
+4. Service
+
+Because the Deployment depends on the ConfigMap and Secret.
